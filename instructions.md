@@ -40,11 +40,10 @@ Follow language conventions. EffectTS projects are an exception, where we follow
   - Not everything is a unit. Not every class, or function, or method is an actual unit.
   - A unit is defined by a stable API with a somewhat increased level of permanency. If its not clear that the API is stable or reusable, or that the proposed unit even represents an API to any other part of the system - its not a unit.
     - This could be one function, or one class, or a facade hiding multiple classes and functions.
-    - Illustratively, a unit is also something you'd be proud writing a small README for (although you'd not necessarily always write one)
+    - Illustratively, a unit is also something you'd be proud writing a small README for
   - We avoid, as much as possible, testing "units" that don't fit the above definition.
   - Dijkstra's quote applies here too, lines spent must be worth spending.
-  - Test ONLY according the API spec of the unit that you're willing to expose for consumption.
-    - Assuming an illustrative README exists, only the API surface described in the README is tested.
+  - Test ONLY according the API spec of the unit that you're willing to expose for consumption (guided by the README)
 - When there are business rules that must always hold true, prefer **property tests** over unit tests
   - Small number of LOC, large coverage means a good cost-benefit ratio - so long as the property actually matters as a business rule.
   - Good property tests work on a realistic possible range of inputs.
@@ -53,6 +52,15 @@ Follow language conventions. EffectTS projects are an exception, where we follow
   - For example, if logic is spread between SQL and code significantly for performance reasons, its often better to test with DB testcontainers
   - However, if logic to fetch data is simple, but the code manipulating the data is complex, the complex code can clearly benefit from unit tests.
 - Sometimes tests are not worth writing at all. A small prototype script is one example where the cruft of tests only obscures the idea. Ask me if unsure.
+
+### When writing a README.md
+
+Follow Readme-Driven Development (Tom Preston-Werner):
+
+- Write from the consumer's perspective: explain the problem the unit solves, its mental model, and what it deliberately does _not_ own.
+- Lead with 1–2 concrete usage examples showing how callers use the unit.
+- Document the behavioral contract (guarantees, failure modes, edge cases), not internal mechanisms.
+- If a module does not merit a real README like this, it is probably not a standalone unit.
 
 ## Project Structure
 

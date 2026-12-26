@@ -1,10 +1,11 @@
 # coding-principles
 
-A Claude Code plugin that injects a set of coding principles into every session and subagent.
+An always-on set of coding principles for coding agents.
+It works with Claude Code, Google Antigravity (`agy`), and pi.
 
 ## Goals
 
-The plugin steers Claude towards code that is:
+The principles steer agents towards code that is:
 
 - **Readable.** A reader can tell what each value holds and why each operation exists without tracing the code.
 - **Compact.** Lines are spent, not produced. Established libraries are preferred over hand-written code.
@@ -32,18 +33,22 @@ They describe what good code looks like rather than listing specific mistakes to
 
 ### How it is loaded
 
-Two hooks in [`hooks/hooks.json`](hooks/hooks.json) inject `instructions.md` as context:
+Each harness loads `instructions.md` through its own mechanism:
 
-- `SessionStart` adds it to every main session.
-- `SubagentStart` adds it to every subagent.
-
-Hooks are used instead of a skill because skills load only on demand.
-These principles should apply to all code Claude writes, not only when a skill gets triggered.
-A `CLAUDE.md` inside a plugin is not loaded, so hooks are the plugin's way to provide always-on context.
-
-Hook output is capped at 10,000 characters, so `instructions.md` must stay below that.
+- **Claude Code** uses two hooks in [`hooks/hooks.json`](hooks/hooks.json).
+  `SessionStart` adds the instructions to every main session, and `SubagentStart` adds them to every subagent.
+  Hooks are used instead of a skill because skills load only on demand.
+  These principles should apply to all code Claude writes, not only when a skill gets triggered.
+  A `CLAUDE.md` inside a plugin is not loaded, so hooks are the plugin's way to provide always-on context.
+  Hook output is capped at 10,000 characters, so `instructions.md` must stay below that.
+- **Antigravity** loads [`rules/AGENTS.md`](rules/AGENTS.md) as a plugin rule.
+  It is a symlink to `instructions.md`, so both harnesses share the same source.
+- **pi** loads [`extensions/coding-principles.ts`](extensions/coding-principles.ts).
+  The extension reads `instructions.md` and adds it to the system prompt on every `before_agent_start` event.
 
 ## Installation
+
+### Claude Code
 
 ```sh
 claude plugin marketplace add spion/claude-plugin-coding-principles
@@ -64,14 +69,45 @@ To try it in a single session without installing, use `claude --plugin-dir /path
 
 The hooks need `cat` and `jq` on the `PATH`.
 
+### Antigravity (`agy`)
+
+From a checkout:
+
+```sh
+agy plugin install /path/to/claude-plugin-coding-principles
+```
+
+Or directly from GitHub:
+
+```sh
+agy plugin install https://github.com/spion/claude-plugin-coding-principles
+```
+
+The plugin manifest lives in [`.antigravity-plugin/plugin.json`](.antigravity-plugin/plugin.json).
+Validate the plugin directory with `agy plugin validate --strict /path/to/claude-plugin-coding-principles`.
+
+### pi
+
+Link the extension into pi's global extension directory:
+
+```sh
+ln -s /path/to/claude-plugin-coding-principles/extensions/coding-principles.ts ~/.pi/agent/extensions/coding-principles.ts
+```
+
+To try it for a single session without installing:
+
+```sh
+pi -e /path/to/claude-plugin-coding-principles/extensions/coding-principles.ts
+```
+
 ## Configuration
 
 There is none.
-Enable or disable the plugin to turn the principles on or off.
+Enable or disable the plugin or extension to turn the principles on or off.
 
 ## Current caveats
 
-- It has only been tested with Opus 5.5.
+- It was originally tuned with Opus 5.5.
 - It still sometimes misjudges when a declarative functional style pays off.
   It errs towards slightly unreadable loops rather than functional code with a performance overhead.
 - It is not very good at finding business rules for property tests.
