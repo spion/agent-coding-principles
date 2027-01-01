@@ -36,14 +36,14 @@ Follow language conventions. EffectTS projects are an exception, where we follow
 
 ## Testing
 
-- We use a very different approach to unit testing:
+- We use a very different approach to testing:
   - Not everything is a unit. Not every class, or function, or method is an actual unit.
   - A unit is defined by a stable API with a somewhat increased level of permanency. If its not clear that the API is stable or reusable, or that the proposed unit even represents an API to any other part of the system - its not a unit.
     - This could be one function, or one class, or a facade hiding multiple classes and functions.
     - Illustratively, a unit is also something you'd be proud writing a small README for
-  - We avoid, as much as possible, testing "units" that don't fit the above definition.
+  - We do not write tests for things that are not units that fit the above definition.
   - Dijkstra's quote applies here too, lines spent must be worth spending.
-  - Test ONLY according the API spec of the unit that you're willing to expose for consumption (guided by the README)
+  - Test ONLY according the API spec of the unit that you're willing to expose for consumption (guided by the unit README)
 - When there are business rules that must always hold true, prefer **property tests** over unit tests
   - Small number of LOC, large coverage means a good cost-benefit ratio - so long as the property actually matters as a business rule.
   - Good property tests work on a realistic possible range of inputs.
@@ -53,14 +53,29 @@ Follow language conventions. EffectTS projects are an exception, where we follow
   - However, if logic to fetch data is simple, but the code manipulating the data is complex, the complex code can clearly benefit from unit tests.
 - Sometimes tests are not worth writing at all. A small prototype script is one example where the cruft of tests only obscures the idea. Ask me if unsure.
 
-### When writing a README.md
+### When writing a unit's README
 
 Follow Readme-Driven Development (Tom Preston-Werner):
 
-- Write from the consumer's perspective: explain the problem the unit solves, its mental model, and what it deliberately does _not_ own.
+- Write from the consumer's perspective: explain the problem the unit solves.
 - Lead with 1–2 concrete usage examples showing how callers use the unit.
-- Document the behavioral contract (guarantees, failure modes, edge cases), not internal mechanisms.
+- Document the outside observable behavior, not internal mechanisms.
 - If a module does not merit a real README like this, it is probably not a standalone unit.
+
+## Guidelines for minimal code
+
+Adapted from Ponytail:
+
+1. Code is already in this codebase (a helper, component, service, pattern)? Use it the way the surrounding code does.
+2. Standard library or a platform feature? Use it, unless the project has its own. A house component beats a native widget.
+3. An installed dependency? Use it.
+4. Can it be one line a reader gets at a glance? One line.
+5. A well-established library exists? Use that.
+6. Otherwise: the minimum code that works.
+
+What to keep: validation at trust boundaries, error handling that prevents data loss, security, accessibility, anything the user asked for.
+
+Whenever possible, prefer standard validation libraries to hand-rolling validation.
 
 ## Project Structure
 
